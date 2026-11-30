@@ -12,6 +12,9 @@ import {
 import { getApiErrorMessage } from '../utils/errorMessages';
 import type { RecentUrlItem } from '../types/urls';
 
+// Backend hosting is shut down; set to false once it is live again.
+const IS_BACKEND_OFFLINE = true;
+
 const isValidHttpUrl = (value: string) => {
   try {
     const parsedUrl = new URL(value.trim());
@@ -146,18 +149,26 @@ export function Home() {
                 setUrl(e.target.value);
                 if (urlError) setUrlError('');
               }}
-              placeholder="Paste long URL here"
-              className="border-border bg-input-background focus:ring-ring w-full rounded-lg border px-4 py-3 transition-all outline-none focus:ring-2"
-              disabled={isLoading}
+              placeholder={
+                IS_BACKEND_OFFLINE
+                  ? 'URL shortening is currently offline'
+                  : 'Paste long URL here'
+              }
+              className="border-border bg-input-background focus:ring-ring w-full rounded-lg border px-4 py-3 transition-all outline-none focus:ring-2 disabled:cursor-not-allowed"
+              disabled={IS_BACKEND_OFFLINE || isLoading}
             />
             {urlError && <p className="text-error mt-2 text-sm">{urlError}</p>}
           </div>
           <button
             type="submit"
-            disabled={isLoading || !url.trim()}
+            disabled={IS_BACKEND_OFFLINE || isLoading || !url.trim()}
             className="bg-primary text-primary-foreground w-full cursor-pointer rounded-lg py-3 font-medium shadow-md transition-all hover:opacity-90 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {isLoading ? 'Shortening...' : 'Shorten URL'}
+            {IS_BACKEND_OFFLINE
+              ? 'Offline'
+              : isLoading
+                ? 'Shortening...'
+                : 'Shorten URL'}
           </button>
         </form>
       </div>
